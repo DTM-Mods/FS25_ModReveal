@@ -79,7 +79,8 @@ See [PATCH_NOTES.md](PATCH_NOTES.md) for what changed in each version.
 - `translations/l10n_en.xml`, `l10n_de.xml`: all texts.
 - In game: `ModReveal.computeUsage()` counts `g_storeManager:getItems()`, `vehicleSystem.vehicles`, `placeableSystem.placeables` and `handToolSystem.handTools` by `.customEnvironment` (the mod they came from), on every open and 20 s after loading.
 - Build: `python -I tools\build_zip.py dist\FS25_ModReveal.zip` (forward-slash paths, checks every entry).
-- Test: `python tests/test_offline.py` runs both scripts in `lupa` with engine stubs (needs `pip install lupa`).
+- Specs: every behavior is a numbered requirement in [`docs/specs/`](docs/specs/README.md); a change starts there.
+- Test: `python tests/run_all.py` runs both scripts in `lupa`'s Lua 5.1 with engine stubs (needs `pip install lupa`); each check names the requirement it tests, and `python ../.github/ci/spec_coverage.py --strict` (DTM-Mods/.github) shows that every requirement is tested.
 - Icon: `_brand/tools/make_icons.py <brand> <work> modReveal`, then GIANTS `textureTool.exe icon_ModReveal.png` makes the .dds.
 
 </details>

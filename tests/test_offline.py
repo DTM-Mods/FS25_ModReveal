@@ -1,5 +1,7 @@
-"""Offline test of FS25_ModReveal: runs both scripts in lupa (Lua 5.4/5.5, stricter than the game's 5.1) with
-stubbed engine functions, through two loads: a first visit and one where mods were updated, added and removed.
+"""Offline test of FS25_ModReveal: runs both scripts in lupa's Lua 5.1 (the game's Lua) with stubbed engine
+functions, through two loads: a first visit and one where mods were updated, added and removed. It writes its fake
+mods and the mod's files to a temporary folder, removed at the end. The check messages name the requirements of
+docs/specs they check; tests/run_all.py runs this file together with the other tests.
 Usage: python tests/test_offline.py        (needs: pip install lupa)"""
 import os
 import re
@@ -8,7 +10,12 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
-from lupa import LuaRuntime
+try:
+    from lupa.lua51 import LuaRuntime  # lupa 2.x ships several Lua versions; the game runs 5.1
+except ImportError:  # pragma: no cover - older lupa with one embedded Lua
+    from lupa import LuaRuntime
+
+sys.dont_write_bytecode = True
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = tempfile.mkdtemp(prefix="modreveal_test_")
@@ -147,7 +154,14 @@ Utils = {appendedFunction = function(a, b) return function(...) if a then a(...)
 PlayerInputComponent = {registerGlobalPlayerActionEvents = function() end}
 InputAction = {MR_TOGGLE = "MR_TOGGLE", MENU_BACK = "MENU_BACK", MENU_AXIS_UP_DOWN = "UD", MENU_AXIS_LEFT_RIGHT = "LR", MENU_PAGE_PREV = "MENU_PAGE_PREV", MENU_PAGE_NEXT = "MENU_PAGE_NEXT", MENU_EXTRA_1 = "MENU_EXTRA_1", MENU_EXTRA_2 = "MENU_EXTRA_2"}
 Input = {MOD_LALT = 1, MOD_RALT = 2, MOD_LCTRL = 4, MOD_RCTRL = 8, MOD_LSHIFT = 16, MOD_RSHIFT = 32, KEY_i = 105, KEY_backspace = 8, MOUSE_BUTTON_LEFT = 1, MOUSE_BUTTON_WHEEL_UP = 4, MOUSE_BUTTON_WHEEL_DOWN = 5}
-function bitAND(a, b) return a & b end
+function bitAND(a, b)
+  local r, bit = 0, 1
+  while a > 0 and b > 0 do
+    if a % 2 == 1 and b % 2 == 1 then r = r + bit end
+    a, b, bit = math.floor(a / 2), math.floor(b / 2), bit * 2
+  end
+  return r
+end
 FileAccess = {WRITE = 2}; RenderText = {ALIGN_LEFT = 0, ALIGN_CENTER = 1, ALIGN_RIGHT = 2}
 FSBaseMission = {INGAME_NOTIFICATION_INFO = 3, draw = function() end}
 events = {}
@@ -160,7 +174,7 @@ function removeConsoleCommand() end
 function setTextBold() end; function setTextAlignment() end; function setTextColor() end
 function drawFilledRect() end
 function getTextWidth(s, t) return s * #t * 0.28 end
-function utf8Strlen(s) return utf8.len(s) end
+function utf8Strlen(s) local _, n = string.gsub(s, "[^\\128-\\191]", ""); return n end
 g_time = 0
 ''')
 
@@ -201,37 +215,37 @@ def run_setup(items_lua, title):
     PlayerInputComponent.registerGlobalPlayerActionEvents({})
     -- keyboard watch: Left Alt + I opens, and the key binding firing for the same press must not close it again
     l:keyEvent(0, Input.KEY_i, Input.MOD_LALT, true); events.MR_TOGGLE()
-    assert(ModRevealDisplay.isOpen(), 'Left Alt + I did not open the window')
-    assert(not g_currentMission.hud.visible, 'the game HUD was not hidden while the window is open')
+    assert(ModRevealDisplay.isOpen(), 'WIN-011 WIN-012 Left Alt + I did not open the window')
+    assert(not g_currentMission.hud.visible, 'WIN-015 the game HUD was not hidden while the window is open')
     l:draw()
     -- drawn after the whole mission (HUD and other overlays); then the listener's draw stands back
     local drawCalls = 0
     local realDraw = ModRevealDisplay.draw
     ModRevealDisplay.draw = function() drawCalls = drawCalls + 1; realDraw() end
     FSBaseMission.draw(g_currentMission); l:update(16); l:draw()
-    assert(drawCalls == 1, 'drawn ' .. drawCalls .. ' times in one frame (late draw + listener draw)')
+    assert(drawCalls == 1, 'WIN-019 drawn ' .. drawCalls .. ' times in one frame (late draw + listener draw)')
     ModRevealDisplay.draw = realDraw
     l:keyEvent(0, Input.KEY_i, Input.MOD_LALT, false)
     l:keyEvent(0, Input.KEY_i, Input.MOD_LALT + Input.MOD_LCTRL, true)   -- Ctrl+Alt+I (AutoDrive): ignored
     l:keyEvent(0, Input.KEY_i, 0, false)
-    assert(ModRevealDisplay.isOpen(), 'Ctrl + Alt + I closed the window')
+    assert(ModRevealDisplay.isOpen(), 'WIN-011 Ctrl + Alt + I closed the window')
     g_time = g_time + 1000; l:keyEvent(0, Input.KEY_i, Input.MOD_LALT, true); l:keyEvent(0, Input.KEY_i, Input.MOD_LALT, false)
-    assert(not ModRevealDisplay.isOpen(), 'Left Alt + I did not close the window')
-    assert(g_currentMission.hud.visible, 'the game HUD was not shown again on close')
+    assert(not ModRevealDisplay.isOpen(), 'WIN-011 Left Alt + I did not close the window')
+    assert(g_currentMission.hud.visible, 'WIN-015 the game HUD was not shown again on close')
     -- a HUD the player had hidden stays hidden
     g_currentMission.hud.visible = false
     g_time = g_time + 1000; consoleCmds.modRevealShow(); events.MENU_BACK()
-    assert(not ModRevealDisplay.isOpen() and not g_currentMission.hud.visible, 'a hidden HUD was shown on close')
+    assert(not ModRevealDisplay.isOpen() and not g_currentMission.hud.visible, 'WIN-015 a hidden HUD was shown on close')
     g_currentMission.hud.visible = true
-    g_time = g_time + 1000; print(consoleCmds.modRevealShow()); assert(ModRevealDisplay.isOpen(), 'modRevealShow did not open')
+    g_time = g_time + 1000; print(consoleCmds.modRevealShow()); assert(ModRevealDisplay.isOpen(), 'CON-014 modRevealShow did not open')
     -- gamepad RB changes the tab; the same action from typing "e" (same frame as the typed letter) must not
     local tab0 = ModRevealDisplay.getTab()
     g_time = g_time + 16; events.MENU_PAGE_NEXT(); l:update(16)
-    assert(ModRevealDisplay.getTab() ~= tab0, 'RB did not change the tab')
+    assert(ModRevealDisplay.getTab() ~= tab0, 'WIN-021 RB did not change the tab')
     local tab1 = ModRevealDisplay.getTab()
     g_time = g_time + 16; events.MENU_PAGE_NEXT(); l:keyEvent(101, 101, 0, true); l:update(16)
     local tab2, search = ModRevealDisplay.getTab()
-    assert(tab2 == tab1 and search == "e", 'typing e also changed the tab')
+    assert(tab2 == tab1 and search == "e", 'WIN-022 typing e also changed the tab')
     events.MENU_BACK(); events.MENU_EXTRA_1(); g_time = g_time + 16; l:update(16); l:draw()
     for tab = 1, 5 do
       for i = 1, 3 do l:draw(); events.UD(nil, nil, -1); g_time = g_time + 16; l:update(16) end
@@ -270,18 +284,18 @@ print(csv)
 for needle in ('Updated 1.2.0.0 > 1.3.0.0', 'Older version 2.0 > 1.9', 'FS25_Folder/', 'FOLDER (not zipped)',
                'NOT FOR MULTIPLAYER', 'New since last time', 'In game: 3 (2 yours)', 'NOTHING IN GAME',
                'Nothing in game: 1 mods'):
-    assert needle in text, needle
+    assert needle in text, 'FILE-023 FILE-026 ModList.txt lacks ' + needle
 changes = open(out + 'Changes.txt', encoding='utf-8').read()
 print(changes)
-assert 'change\tUPDATED\tMod A\tFS25_ModA.zip\t1.2.0.0\t1.3.0.0\tmod' in changes, changes
-assert 'change\tREMOVED\tTest DLC\tpdlc_test\t1.0\t\tdlc' in changes, changes
-assert 'change\tNEW\tBrand new\tFS25_New/\t\t1.0\tmod' in changes, changes
-assert 'firstVisit\tno' in changes
-assert ',FS25_ModA.zip,' in csv and ',2,3,2,no' in csv, csv
+assert 'change\tUPDATED\tMod A\tFS25_ModA.zip\t1.2.0.0\t1.3.0.0\tmod' in changes, 'FILE-040 FILE-041 ' + changes
+assert 'change\tREMOVED\tTest DLC\tpdlc_test\t1.0\t\tdlc' in changes, 'FILE-040 FILE-041 ' + changes
+assert 'change\tNEW\tBrand new\tFS25_New/\t\t1.0\tmod' in changes, 'FILE-040 FILE-041 ' + changes
+assert 'firstVisit\tno' in changes, 'FILE-040 ' + changes
+assert ',FS25_ModA.zip,' in csv and ',2,3,2,no' in csv, 'FILE-032 ' + csv
 assert any(t.startswith('In this savegame: vehicles / pallets: 2 (1 yours), hand tools: 1 (1 yours)') for t in drawn), \
-    [t for t in drawn if 'savegame' in t][:5]
-assert 'removed,FS25_Folder,Mod A,0.1,X,FS25_Folder/' in csv
-assert lua.eval('notified') is not None and '2 updated, 1 new, 2 removed' in lua.eval('notified')
-assert any('1.2.0.0 > 1.3.0.0' == t for t in drawn), 'version change not drawn'
+    'WIN-082 %s' % [t for t in drawn if 'savegame' in t][:5]
+assert 'removed,FS25_Folder,Mod A,0.1,X,FS25_Folder/' in csv, 'FILE-030 CHG-023 the removed row'
+assert lua.eval('notified') is not None and '2 updated, 1 new, 2 removed' in lua.eval('notified'), 'CHG-050 the message'
+assert any('1.2.0.0 > 1.3.0.0' == t for t in drawn), 'WIN-072 version change not drawn'
 shutil.rmtree(HERE, ignore_errors=True)
 print('ALL OK')

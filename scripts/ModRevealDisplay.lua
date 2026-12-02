@@ -18,7 +18,7 @@ ModRevealDisplay.STATUS_TIME = 6000
 
 local MOD_NAME = g_currentModName
 
--- DTM brand colours
+-- DTM brand colors
 local COLOR = {
     backdrop = {0, 0, 0, 0.55},
     panel = {0.063, 0.16, 0.118, 0.97},          -- night field, a bit darker
@@ -38,7 +38,7 @@ local COLOR = {
     keyBox = {0.957, 0.945, 0.91, 1}
 }
 
--- chip colours by kind
+-- chip colors by kind
 local CHIP = {
     MAP = COLOR.header,
     SCRIPT = COLOR.textDim,
@@ -732,7 +732,7 @@ function ModRevealDisplay.drawSummary(y)
     local line = table.concat(parts, "   |   ")
     label(LEFT_X, y, 18, line, COLOR.textDim, false)
 
-    -- warnings on the right, in colour
+    -- warnings on the right, in color
     local warnings = {}
     if (s.notMultiplayer or 0) > 0 then table.insert(warnings, {text("mr_sumNoMP", s.notMultiplayer), COLOR.bad}) end
     if (s.folders or 0) > 0 then table.insert(warnings, {text("mr_sumFolders", s.folders), COLOR.warn}) end
@@ -756,7 +756,7 @@ function ModRevealDisplay.drawSummary(y)
     end
 end
 
--- small coloured tags; returns the width used
+-- small colored tags; returns the width used
 local function chip(x, y, value, color)
     local w = textWidth(14, value, true) + 14
     rect(x, y, w, 21, color)
