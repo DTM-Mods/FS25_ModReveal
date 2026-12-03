@@ -411,6 +411,10 @@ def sort_orders():
     ModReveal.computeUsage(); ModRevealDisplay.setSearch("")
     eq(LIST(), "alpha,Charlie,Delta,Bravo,Echo", "WIN-041 IN GAME: least first; no store items and nothing, and the map, last")
     ModRevealDisplay.cycleSort(); eq(LIST(), "alpha,Delta,Echo,Charlie,Bravo", "WIN-041 AUTHOR: case ignored, ties by title, none last")
+    table.insert(ModReveal.mods, ModReveal.newEntry({modName = "FS25_M6", title = "Foxtrot", author = "\195\156ber"}, true))
+    ModRevealDisplay.setSearch("")
+    eq(LIST(), "alpha,Delta,Echo,Charlie,Bravo,Foxtrot", "WIN-041 AUTHOR: no author sorts as ~, before an author beyond ASCII")
+    table.remove(ModReveal.mods); ModRevealDisplay.setSearch("")
     ModRevealDisplay.cycleSort(); eq(LIST(), "Charlie,alpha,Bravo,Delta,Echo", "WIN-041 FILE")
     ModRevealDisplay.cycleSort(); eq(LIST(), "Delta,alpha,Charlie,Echo,Bravo", "WIN-041 LOAD ORDER")
     ModRevealDisplay.cycleSort(); eq(LIST(), "alpha,Bravo,Charlie,Delta,Echo", "WIN-040 back to NAME")
@@ -722,6 +726,11 @@ def usage_line():
     eq(u.text, "In this savegame: buildings: 2 (1 yours), hand tools: 1     Shop items (10): Item 1, Item 2, Item 3, Item 4, Item 5, Item 6, Item 7, Item 8, ...",
        "WIN-082 WIN-083 buildings and hand tools, more items than names")
     u = U("Big Map"); eq(u.text, "The map you are playing on.", "WIN-082 the map"); eq(T_red(u.color), 0.55, "WIN-082 green")
+    local map = nil; for _, e in ipairs(ModReveal.mods) do if e.modName == "FS25_Map" then map = e end end
+    table.insert(g_storeManager.items, {customEnvironment = "FS25_Map", name = "Map shed"})
+    ModReveal.computeUsage(); eq(map.usage.storeItems, 1, "the map has a store item")
+    u = U("Big Map"); eq(u.text, "The map you are playing on.", "WIN-083 no shop items line for the map being played")
+    table.remove(g_storeManager.items); ModReveal.computeUsage()
     u = U("Idle Shop"); eq(u.text, "Nothing from this mod is in this savegame: it could be removed.     Shop items (2): Silo, Shed", "WIN-082 nothing in game")
     eq(T_red(u.color), 0.93, "WIN-082 orange")
     u = U("Spec Mod"); eq(u.text, "Nothing from this mod is in this savegame.     Shop items (1): Spec item", "WIN-082 nothing, not removable (specializations)")

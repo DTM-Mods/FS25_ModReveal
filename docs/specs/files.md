@@ -11,7 +11,8 @@ Changes.txt with the changes of the last load for server scripts.
   (CHG-010).
 - **FILE-012** When a file can't be created, the mod logs "Could not write the mod list to <folder>" (the mod list),
   "Could not write <folder>Changes.txt" or "Could not write <path>" (the saved list), and goes on.
-- **FILE-013** Lines in all three files end with CR LF.
+- **FILE-013** Lines in all three files are separated by CR LF. ModList.txt and Changes.txt end with one (the text
+  ends with an empty line, see FILE-024, and FILE-040); the last line of ModList.csv has none.
 
 ## ModList.txt
 - **FILE-020** The text starts with "Mod Reveal - mod list", "Written: <date and time>" (`YYYY-MM-DD HH:MM`, empty

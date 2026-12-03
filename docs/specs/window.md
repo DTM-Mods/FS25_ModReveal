@@ -43,8 +43,8 @@ While it is open it has its own keys, works with the mouse and hides the game's 
 
 ## Search
 - **WIN-030** Typing adds the character to the search (unicode 32 and up, not 127; as UTF-8 through the game's
-  `unicodeToUtf8`, or as itself below 128 when the game has no such function), up to 40 bytes; keys with Alt or
-  Ctrl held don't type; Backspace removes the last character (a whole UTF-8 character). Only while the window is
+  `unicodeToUtf8`, or as itself below 128 when the game has no such function) while the search is shorter than 40
+  bytes (so a last UTF-8 character can take it a byte or two past 40); keys with Alt or Ctrl held don't type; Backspace removes the last character (a whole UTF-8 character). Only while the window is
   open, on key down.
 - **WIN-031** The list shows only the mods whose title, mod name, author or version contain the search, case
   ignored. A new search selects the first row and scrolls to the top.
@@ -60,7 +60,8 @@ While it is open it has its own keys, works with the mouse and hides the game's 
   order (CHG-024). A new sort selects the first row and scrolls to the top.
 - **WIN-041** NAME keeps the list order (LIST-060); IN GAME puts the least in game first and the mods with neither
   store items nor anything in game, the ones not counted yet and the map being played last; AUTHOR sorts by author,
-  case ignored, mods without an author last; FILE by file name; LOAD ORDER by the place in the mod manager's list.
+  case ignored, mods without an author last (they sort as "~", so an author that starts with a letter beyond ASCII,
+  like "Über", comes after them); FILE by file name; LOAD ORDER by the place in the mod manager's list.
   Equal values are sorted by title.
 - **WIN-042** A click on "<n> with nothing in game" in the summary line selects the active mods tab sorted by IN
   GAME, first row selected.
@@ -107,9 +108,10 @@ While it is open it has its own keys, works with the mouse and hides the game's 
   the first count; "The map you are playing on." (green); "In this savegame: vehicles / pallets: <n>, buildings: <n>,
   hand tools: <n>" with the parts that aren't 0, each with "(<n> yours)" when some are yours (green); "Nothing from
   this mod is in this savegame: it could be removed." (orange) for a mod with nothing in game; "Nothing from this mod
-  is in this savegame." or "Adds no shop items (scripts, fill types or settings only)." (dim).
+  is in this savegame." (dim) for another mod with store items and nothing in game; "Adds no shop items (scripts,
+  fill types or settings only)." (dim) for a mod with neither.
 - **WIN-083** After that, for a mod with store items: "Shop items (<n>): <names>", with ", ..." when it has more
-  items than names (USE-013). A mod that isn't active has no such line.
+  items than names (USE-013). A mod that isn't active, and the map being played, have no such line.
 
 ## Keys and saving
 - **WIN-090** SAVE LIST (the button or the second menu extra button) writes ModList.txt and ModList.csv and shows

@@ -95,6 +95,12 @@ def crlf_line_ends():
         content = g.text(name)
         check(content.count("\n") > 5 and content.count("\n") == content.count("\r\n"), "FILE-013 CR LF in " + name)
     check(g.text("Changes.txt").endswith("\r\n"), "FILE-040 Changes.txt ends with a line break")
+    check(g.text("ModList.txt").endswith("\r\n") and not g.text("ModList.txt").endswith("\r\n\r\n"),
+          "FILE-013 ModList.txt ends with one CR LF")
+    check(g.text("Changes.txt").endswith("\r\n") and not g.text("Changes.txt").endswith("\r\n\r\n"),
+          "FILE-013 Changes.txt ends with one CR LF")
+    check(not g.text("ModList.csv").endswith("\n") and g.text("ModList.csv").split("\r\n")[-1].startswith("removed,"),
+          "FILE-013 the last line of ModList.csv has no line break")
 
 
 @test
