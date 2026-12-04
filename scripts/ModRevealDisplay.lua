@@ -101,6 +101,12 @@ local function dropLastChar(value)
     return (value:gsub("[^\128-\191][\128-\191]*$", ""))
 end
 
+-- characters, not bytes: every byte that doesn't continue a UTF-8 character starts one
+local function charCount(value)
+    local _, count = value:gsub("[^\128-\191]", "")
+    return count
+end
+
 -- cut to maxWidth reference pixels with "...", cached (it runs every frame)
 local fitCache = {}
 local fitCacheSize = 0
@@ -139,6 +145,9 @@ local function lower(value)
 end
 
 -- state ------------------------------------------------------------------------------------------------
+
+-- clickable areas, filled while drawing, emptied on close (a click before the next draw hits nothing)
+local hitAreas = {}
 
 local state = {
     isOpen = false,
@@ -280,7 +289,8 @@ function ModRevealDisplay.getList()
                 end
                 return entry.inGame or 0
             elseif sort == "author" then
-                return lower(entry.author or "~")
+                -- no author last: "\255" never occurs in UTF-8, so it sorts after every author
+                return entry.author ~= nil and lower(entry.author) or "\255"
             elseif sort == "file" then
                 return lower(entry.fileName or entry.modName)
             end
@@ -390,6 +400,7 @@ function ModRevealDisplay.close()
         return
     end
     state.isOpen = false
+    hitAreas = {}
     g_inputBinding:revertContext(true)
     g_inputBinding:setShowMouseCursor(false)
     setHudHidden(false)
@@ -516,7 +527,7 @@ function ModRevealDisplay.update(dt)
         state.pending = nil
         return
     end
-    if g_gui:getIsGuiVisible() then
+    if ModRevealDisplay.getOpenGuiName() ~= nil then
         ModRevealDisplay.close()
         return
     end
@@ -589,7 +600,7 @@ function ModRevealDisplay.keyEvent(unicode, sym, modifier, isDown)
         end
         return
     end
-    if unicode ~= nil and unicode >= 32 and unicode ~= 127 and #state.search < 40 then
+    if unicode ~= nil and unicode >= 32 and unicode ~= 127 and charCount(state.search) < 40 then
         local char = nil
         if unicodeToUtf8 ~= nil then
             local value = unicodeToUtf8(unicode)
@@ -607,9 +618,6 @@ function ModRevealDisplay.keyEvent(unicode, sym, modifier, isDown)
         end
     end
 end
-
--- clickable areas, filled while drawing
-local hitAreas = {}
 
 function ModRevealDisplay.mouseEvent(posX, posY, isDown, isUp, button)
     if not state.isOpen then

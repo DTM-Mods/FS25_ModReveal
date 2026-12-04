@@ -76,7 +76,9 @@ def yours():
     g = Game(setup=WORLD + "g_currentMission.playerFarmId = 0; g_currentMission.vehicleSystem.vehicles = {T_obj('FS25_A', 0), T_obj('FS25_A', 0)}",
              files=FILES)
     g.run(BY_NAME + r"""ModReveal.computeUsage()
-        eq(M("FS25_A").usage.vehicles, 2, "counted"); eq(M("FS25_A").ownInGame, 0, "USE-012 nothing is yours for the spectator farm (0)")""")
+        eq(M("FS25_A").usage.vehicles, 2, "counted"); eq(M("FS25_A").ownInGame, 0, "USE-012 nothing is yours for the spectator farm (0)")
+        eq(ModReveal.myFarmId, nil, "USE-012 the spectator farm counts no yours at all, as on a dedicated server")
+        eq(ModReveal.getInGameText(M("FS25_A")), "4", "USE-012 USE-030 no yours in the short text")""")
 
 
 @test
@@ -96,6 +98,15 @@ def shop_names_first_8():
     eq(u.storeItems, 12, "USE-010 every store item counts")
     eq(table.concat(u.shopNames, ","), "Item 1,Item 5,Item 6,Item 7,Item 8,Item 9,Item 10,Item 11",
        "USE-013 the first 8 names shown in the shop, cleaned, in order")
+    """)
+    # only the store's list is read, in its order: a field beside the list is no store item
+    g = Game(setup=r"""T.active = {T_mod("FS25_Shop")}
+    g_storeManager.items = {{customEnvironment = "FS25_Shop", name = "First"}, {customEnvironment = "FS25_Shop", name = "Second"}}
+    g_storeManager.items.extra = {customEnvironment = "FS25_Shop", name = "Not in the list"}""")
+    g.run(BY_NAME + r"""
+    ModReveal.computeUsage()
+    eq(M("FS25_Shop").usage.storeItems, 2, "USE-010 the items of the store's list only")
+    eq(table.concat(M("FS25_Shop").usage.shopNames, ","), "First,Second", "USE-010 USE-013 in the list's order")
     """)
 
 

@@ -268,3 +268,27 @@ def summary_counts():
     ModReveal.computeUsage()
     eq(ModReveal.summary.idle, 1, "LIST-070 USE-014 mods with nothing in game")
     """)
+
+
+@test
+def not_used_zip_or_folder():
+    files = {**mod_files("FS25_A"), **mod_files("FS25_Zipped"), **mod_files("FS25_Unzipped", zipped=False)}
+    setup = r"""T.active = {T_mod("FS25_A")}
+    T.all = {T.active[1], T_mod("FS25_Zipped"), T_mod("FS25_Unzipped"), T_mod("FS25_Said", {isDirectory = false}),
+             T_mod("pdlc_u"), T_mod("FS25_NoDir", {modDir = NONE})}"""
+    g = Game(setup=setup, files=files)
+    g.run(BY_NAME + r"""
+    eq(M("FS25_Unzipped").isFolder, true, "LIST-051 LIST-030 a not used mod without a zip is a folder")
+    eq(M("FS25_Unzipped").fileName, "FS25_Unzipped/", "LIST-051 LIST-032 an unzipped not used mod shows as <name>/")
+    eq(M("FS25_Zipped").isFolder, false, "LIST-051 a not used zip"); eq(M("FS25_Zipped").fileName, "FS25_Zipped.zip", "LIST-051 zip file name")
+    eq(M("FS25_Said").isFolder, false, "LIST-051 the item's isDirectory wins")
+    eq(M("pdlc_u").isFolder, nil, "LIST-051 a DLC isn't checked"); eq(M("pdlc_u").fileName, "pdlc_u", "LIST-051 DLC file name")
+    eq(M("FS25_NoDir").isFolder, nil, "LIST-051 LIST-030 no modDir: unknown")
+    eq(ModReveal.summary.folders, 0, "LIST-070 folders count the active mods only")
+    """)
+    # the check found no active mod's zip: not trusted for the not used mods either
+    g = Game(setup=setup, files={**mod_files("FS25_A", zipped=False), **mod_files("FS25_Zipped"), **mod_files("FS25_Unzipped", zipped=False)})
+    g.run(BY_NAME + r"""
+    eq(M("FS25_Unzipped").isFolder, nil, "LIST-051 LIST-031 no active zip found: unknown")
+    eq(M("FS25_Unzipped").fileName, "FS25_Unzipped.zip", "LIST-051 LIST-031 LIST-032 unknown: .zip")
+    """)

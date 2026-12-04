@@ -11,7 +11,7 @@ What to enter in the GIANTS ModHub upload form for this mod. Each text box below
 | Title English | Mod Reveal |
 | Title German | Mod Reveal |
 | Title French | Mod Reveal |
-| Version | `1` `1` `0` `1` |
+| Version | `1` `1` `0` `6` |
 | Author | DTM Mods, Fennell |
 | Manufacturer | Lizard |
 | Category 1 | Gameplay |

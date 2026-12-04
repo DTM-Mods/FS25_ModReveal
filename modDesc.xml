@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <modDesc descVersion="116" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://validation.gdn.giants-software.com/xml/fs25/modDesc.xsd">
     <author>DTM Mods, Fennell</author>
-    <version>1.1.0.5</version>
+    <version>1.1.0.6</version>
     <title>
         <en>Mod Reveal</en>
     </title>
@@ -28,9 +28,12 @@ Console: modReveal, modRevealExport, modRevealChanges, modRevealShow (opens the 
 
 Works in single player and multiplayer.
 
-Changelog 1.1.0.5:
-- Fixed: the search finds mods by their file name too (e.g. FS25_Mod.zip), as promised.
-- Fixed: the details of the map you are playing on list the items it puts in the shop.]]></en>
+Changelog 1.1.0.6:
+- Fixed: the search takes 40 letters, also letters like ä or é (it stopped sooner with them).
+- Fixed: SORT: AUTHOR puts mods without an author last, also after authors like "Über".
+- Fixed: an unzipped mod that is installed but not used shows as a folder (FS25_Mod/), not as FS25_Mod.zip.
+- Fixed: as a spectator, the mod list files no longer talk about what is "yours".
+- Small fixes: ModList.csv ends with a line break; a click right after reopening the window can't hit an old button.]]></en>
         <de><![CDATA[Beschreibung: Zeigt jeden Mod und DLC, den dein Spiel nutzt, mit Version, Autor und Dateiname, und was jeder Mod tatsächlich in deinem Spielstand hat. Liest nur; ändert nichts im Spiel.
 Tastenkombinationen: Linke Alt + I öffnet die Modliste. Controller: standardmäßig keine, unter Einstellungen > Steuerung eine Taste für "Mod Reveal: Modliste" belegen. In der Liste: Links / Rechts wechselt den Reiter, Hoch / Runter oder Mausrad wählt aus, Tippen sucht, Esc schließt; am Controller wählt der Stick aus, LB / RB wechseln den Reiter, B schließt.
 GitHub: https://github.com/DTM-Mods/FS25_ModReveal
@@ -53,9 +56,12 @@ Konsole: modReveal, modRevealExport, modRevealChanges, modRevealShow (öffnet di
 
 Funktioniert im Einzelspieler und Multiplayer.
 
-Changelog 1.1.0.5:
-- Behoben: Die Suche findet Mods auch über ihren Dateinamen (z. B. FS25_Mod.zip), wie versprochen.
-- Behoben: Die Details der gespielten Karte zeigen die Artikel, die sie in den Shop bringt.]]></de>
+Changelog 1.1.0.6:
+- Behoben: Die Suche nimmt 40 Zeichen auf, auch Buchstaben wie ä oder é (vorher war damit früher Schluss).
+- Behoben: SORTIERT: AUTOR zeigt Mods ohne Autor ganz am Ende, auch nach Autoren wie "Über".
+- Behoben: Ein entpackter Mod, der installiert, aber nicht genutzt ist, erscheint als Ordner (FS25_Mod/), nicht als FS25_Mod.zip.
+- Behoben: Als Zuschauer sprechen die Modlisten-Dateien nicht mehr von "deine".
+- Kleinigkeiten: ModList.csv endet mit einem Zeilenumbruch; ein Klick direkt nach dem erneuten Öffnen trifft keine alte Schaltfläche.]]></de>
     </description>
 
     <iconFilename>icon_ModReveal.dds</iconFilename>

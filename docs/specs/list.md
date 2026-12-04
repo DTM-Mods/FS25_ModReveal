@@ -46,8 +46,10 @@ field of a mod item is optional.
   from `g_modManager.mods` when that is a list that isn't empty; otherwise the game doesn't tell and the mod treats
   "not used" as unknown (see WIN-020).
 - **LIST-051** "Not used" are the installed items that are tables with a mod name that no active mod or DLC has.
-  They are not active, keep only what their item says (their modDesc.xml is not read) and get a file name the same
-  way (LIST-032).
+  They are not active and keep only what their item says (their modDesc.xml is not read). When the item doesn't say
+  whether it is a folder, a not used mod (not a DLC) gets the zip check of LIST-030, but only when that check found
+  an active mod's zip (LIST-031); otherwise it stays unknown. Its file name is made the same way (LIST-032), so an
+  unzipped one shows as `<mod name>/`.
 
 ## Order
 - **LIST-060** The mods, the DLC and the not used mods are each sorted by title, case ignored (with the game's

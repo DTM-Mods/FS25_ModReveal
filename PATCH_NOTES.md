@@ -4,6 +4,15 @@
 
 # Patch notes
 
+## 1.1.0.6
+
+- Fixed: the search takes 40 letters, also letters like ä or é (it stopped sooner with them).
+- Fixed: **SORT: AUTHOR** puts mods without an author last, also after authors whose name starts with a letter like Ü.
+- Fixed: an unzipped mod that is installed but not used shows as a folder (`FS25_Mod/`) in the **NOT USED** tab and the files, not as `FS25_Mod.zip`.
+- Fixed: as a spectator, ModList.txt and ModList.csv no longer talk about what is "yours".
+- Fixed: ModList.csv ends with a line break, like the other files.
+- Fixed: a click right after reopening the window, before it is drawn again, can't hit a button of the last time.
+
 ## 1.1.0.5
 
 - Fixed: the search finds mods by their file name too (e.g. `FS25_Mod.zip` or an unzipped `FS25_Mod/`), as the description promises.

@@ -302,6 +302,13 @@ function ModReveal.collect()
         for _, item in ipairs(installed) do
             if type(item) == "table" and item.modName ~= nil and not activeNames[item.modName] then
                 local entry = ModReveal.newEntry(item, false)
+                -- the same zip check as for the active mods, when it worked for them
+                if entry.isFolder == nil and not entry.isDLC and zipsFound > 0 then
+                    local zipFound = ModReveal.findZip(entry)
+                    if zipFound ~= nil then
+                        entry.isFolder = not zipFound
+                    end
+                end
                 entry.fileName = ModReveal.getFileName(entry)
                 table.insert(unused, entry)
             end
@@ -535,6 +542,9 @@ function ModReveal.computeUsage()
     if g_dedicatedServer == nil and mission ~= nil and type(mission.getFarmId) == "function" then
         myFarmId = mission:getFarmId()
     end
+    if myFarmId == 0 then
+        myFarmId = nil                     -- the spectator farm owns nothing: no "yours" anywhere
+    end
     local function count(list, field, ownField, iter)
         if type(list) ~= "table" then
             return
@@ -543,7 +553,7 @@ function ModReveal.computeUsage()
             local u = type(object) == "table" and get(object.customEnvironment) or nil
             if u ~= nil then
                 u[field] = u[field] + 1
-                if myFarmId ~= nil and myFarmId ~= 0 and ownerOf(object) == myFarmId then
+                if myFarmId ~= nil and ownerOf(object) == myFarmId then
                     u[ownField] = u[ownField] + 1
                 end
             end
@@ -553,7 +563,7 @@ function ModReveal.computeUsage()
     if g_storeManager ~= nil and type(g_storeManager.getItems) == "function" then
         local items = g_storeManager:getItems()
         if type(items) == "table" then
-            for _, item in pairs(items) do
+            for _, item in ipairs(items) do   -- the store's list, in the store's order
                 local u = type(item) == "table" and get(item.customEnvironment) or nil
                 if u ~= nil then
                     u.storeItems = u.storeItems + 1
@@ -800,7 +810,7 @@ function ModReveal.buildCSV()
     for _, entry in ipairs(ModReveal.changes) do
         if entry.change == "REMOVED" then add("removed", entry) end
     end
-    return table.concat(lines, "\r\n")
+    return table.concat(lines, "\r\n") .. "\r\n"
 end
 
 -- Changes.txt: the changes of this load, tab separated, for scripts (the DTM server posts them to Discord).

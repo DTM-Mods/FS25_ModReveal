@@ -16,7 +16,8 @@ While it is open it has its own keys, works with the mouse and hides the game's 
 - **WIN-012** A second toggle within 250 ms of the last one is ignored, so the key binding and the keyboard watch
   seeing the same press open the window only once.
 - **WIN-013** The window doesn't open while a game menu or dialog is shown (the log says "Not opened (<source>):
-  <menu> is open."), and closes when one comes up while it is open.
+  <menu> is open."), and closes when one comes up while it is open. Without the game's GUI manager neither check
+  fails.
 - **WIN-014** While open, the window has its own input context (`MOD_REVEAL`) with only its own actions (Esc, the
   toggle, up / down, left / right, previous / next page, the two menu extra buttons), so the keys don't drive the
   vehicle or the player; they are hidden from the key help, up / down fires every frame while held, and the mouse
@@ -44,8 +45,8 @@ While it is open it has its own keys, works with the mouse and hides the game's 
 ## Search
 - **WIN-030** Typing adds the character to the search (unicode 32 and up, not 127; as UTF-8 through the game's
   `unicodeToUtf8`, or as itself below 128 when the game has no such function) while the search is shorter than 40
-  bytes (so a last UTF-8 character can take it a byte or two past 40); keys with Alt or Ctrl held don't type; Backspace removes the last character (a whole UTF-8 character). Only while the window is
-  open, on key down.
+  characters (counted as UTF-8 characters, not bytes, so "ä" counts as one); keys with Alt or Ctrl held don't type;
+  Backspace removes the last character (a whole UTF-8 character). Only while the window is open, on key down.
 - **WIN-031** The list shows only the mods whose title, mod name, author, file name (as the File column shows it,
   e.g. `FS25_Mod.zip` or `FS25_Mod/`) or version contain the search, case ignored. A new search selects the first row
   and scrolls to the top.
@@ -61,8 +62,8 @@ While it is open it has its own keys, works with the mouse and hides the game's 
   order (CHG-024). A new sort selects the first row and scrolls to the top.
 - **WIN-041** NAME keeps the list order (LIST-060); IN GAME puts the least in game first and the mods with neither
   store items nor anything in game, the ones not counted yet and the map being played last; AUTHOR sorts by author,
-  case ignored, mods without an author last (they sort as "~", so an author that starts with a letter beyond ASCII,
-  like "Über", comes after them); FILE by file name; LOAD ORDER by the place in the mod manager's list.
+  case ignored, mods without an author last, after every author (also one that starts with a letter beyond ASCII,
+  like "Über"); FILE by file name; LOAD ORDER by the place in the mod manager's list.
   Equal values are sorted by title.
 - **WIN-042** A click on "<n> with nothing in game" in the summary line selects the active mods tab sorted by IN
   GAME, first row selected.
@@ -120,7 +121,8 @@ While it is open it has its own keys, works with the mouse and hides the game's 
   "Saved: <folder>ModList.txt" (or "Could not write to <folder>") in straw at the bottom right for 6 seconds.
 - **WIN-091** The bottom line shows the keys: ESC Close, LEFT / RIGHT Tab, UP / DOWN Select, A-Z Search.
 - **WIN-092** A left click on a tab, SORT, SAVE LIST, a row or the "nothing in game" count does what it shows;
-  other buttons, clicks elsewhere and clicks while the window is closed do nothing.
+  other buttons, clicks elsewhere, clicks while the window is closed and clicks after it opens again but before it
+  is drawn again (the places of the last drawing are gone on close) do nothing.
 - **WIN-093** On a dedicated server the window reacts to no key.
 - **WIN-094** With a controller, the stick, LB / RB, B and the menu extra buttons do the same as the keys. [manual]
 

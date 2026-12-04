@@ -7,7 +7,7 @@ FILES = {**mod_files("FS25_A", multiplayer=True, scripts=2, store=1),
          **mod_files("FS25_D1", multiplayer=True), **mod_files("FS25_D2", multiplayer=True),
          **mod_files("FS25_Idle", multiplayer=True, store=2),
          **mod_files("pdlc_dlc", multiplayer=False),
-         "/mods/FS25_Gone.zip": "<zip>", "/mods/FS25_New.zip": "<zip>"}
+         "/mods/FS25_Gone.zip": "<zip>", "/mods/FS25_New.zip": "<zip>", "/mods/FS25_U.zip": "<zip>"}
 FIRST = r"""T.active = {
     T_mod("FS25_A", {title = "Alpha", version = "1.2.0.0", author = "Alice", fileHash = "ha"}),
     T_mod("FS25_Map", {title = "Big Map", version = "2.0", author = "Bob"}),
@@ -99,8 +99,9 @@ def crlf_line_ends():
           "FILE-013 ModList.txt ends with one CR LF")
     check(g.text("Changes.txt").endswith("\r\n") and not g.text("Changes.txt").endswith("\r\n\r\n"),
           "FILE-013 Changes.txt ends with one CR LF")
-    check(not g.text("ModList.csv").endswith("\n") and g.text("ModList.csv").split("\r\n")[-1].startswith("removed,"),
-          "FILE-013 the last line of ModList.csv has no line break")
+    check(g.text("ModList.csv").endswith("\r\n") and not g.text("ModList.csv").endswith("\r\n\r\n")
+          and g.text("ModList.csv").split("\r\n")[-2].startswith("removed,"),
+          "FILE-013 ModList.csv's last row ends with one CR LF")
 
 
 @test
@@ -168,6 +169,10 @@ def counted_lines():
     g.run("for i = 1, 200 do T_frame(100) end")
     check(g.lines("ModList.txt")[5] == "In game = vehicles, pallets, buildings and hand tools from that mod in this savegame.",
           "FILE-023 a dedicated server: no yours: %r" % g.lines("ModList.txt")[5])
+    g = Game(setup=FIRST + "g_currentMission.playerFarmId = 0", files=FILES)
+    g.run("for i = 1, 200 do T_frame(100) end")
+    check(g.lines("ModList.txt")[5] == "In game = vehicles, pallets, buildings and hand tools from that mod in this savegame.",
+          "FILE-023 USE-012 the spectator farm: no yours: %r" % g.lines("ModList.txt")[5])
 
 
 @test
@@ -287,6 +292,10 @@ def csv_rows_and_columns():
     g.run("for i = 1, 200 do T_frame(100) end")
     rows = csv_rows(g)
     check(rows[1][10:] == ["1", "3", "", "no"], "FILE-032 yours empty on a dedicated server: %s" % rows[1])
+    g = Game(setup=FIRST + "g_currentMission.playerFarmId = 0", files=FILES)
+    g.run("for i = 1, 200 do T_frame(100) end")
+    rows = csv_rows(g)
+    check(rows[1][10:] == ["1", "3", "", "no"], "FILE-032 USE-012 yours empty for the spectator farm: %s" % rows[1])
 
 
 @test

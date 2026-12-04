@@ -143,6 +143,8 @@ def not_over_menus():
     ok(ModRevealDisplay.isOpen(), "opened")
     g_gui.visible = true; T_frame()
     ok(not ModRevealDisplay.isOpen(), "WIN-013 closes when a menu comes up"); eq(T.context, "PLAYER", "WIN-013 WIN-014 context given back")
+    g_gui.visible = false; g_time = 4000; T_press("MR_TOGGLE"); ok(ModRevealDisplay.isOpen(), "opened again")
+    g_gui = nil; T_frame(); ok(ModRevealDisplay.isOpen(), "WIN-013 without a GUI manager the open window stays open, nothing fails")
     """)
 
 
@@ -318,8 +320,10 @@ def typing_searches():
     T_key(0, Input.KEY_backspace, 0, true); eq(SEARCH(), "aB c", "WIN-030 Backspace")
     T_press("MENU_BACK"); T_key(0, Input.KEY_backspace, 0, true); eq(SEARCH(), "", "WIN-030 Backspace on an empty search")
     T_type(string.rep("x", 45)); eq(SEARCH(), string.rep("x", 40), "WIN-030 up to 40")
-    T_press("MENU_BACK"); T_type(string.rep("x", 39)); T_key(228, 0, 0, true); eq(#SEARCH(), 41, "WIN-030 counted in bytes before adding")
-    T_key(120, 120, 0, true); eq(#SEARCH(), 41, "WIN-030 no more after 40 bytes")
+    T_press("MENU_BACK"); T_type(string.rep("x", 39)); T_key(228, 0, 0, true); eq(#SEARCH(), 41, "WIN-030 the 40th character")
+    T_key(120, 120, 0, true); eq(#SEARCH(), 41, "WIN-030 no more after 40 characters")
+    T_press("MENU_BACK"); for i = 1, 45 do T_key(228, 0, 0, true) end
+    eq(SEARCH(), string.rep("\195\164", 40), "WIN-030 40 characters, not 40 bytes")
     """)
     g = Game(setup="unicodeToUtf8 = nil")
     g.run(HELP + r"""OPEN(); T_key(228, 0, 0, true); eq(SEARCH(), "", "WIN-030 without unicodeToUtf8 nothing above 127")
@@ -414,7 +418,7 @@ def sort_orders():
     ModRevealDisplay.cycleSort(); eq(LIST(), "alpha,Delta,Echo,Charlie,Bravo", "WIN-041 AUTHOR: case ignored, ties by title, none last")
     table.insert(ModReveal.mods, ModReveal.newEntry({modName = "FS25_M6", title = "Foxtrot", author = "\195\156ber"}, true))
     ModRevealDisplay.setSearch("")
-    eq(LIST(), "alpha,Delta,Echo,Charlie,Bravo,Foxtrot", "WIN-041 AUTHOR: no author sorts as ~, before an author beyond ASCII")
+    eq(LIST(), "alpha,Delta,Echo,Charlie,Foxtrot,Bravo", "WIN-041 AUTHOR: no author last, after an author beyond ASCII")
     table.remove(ModReveal.mods); ModRevealDisplay.setSearch("")
     ModRevealDisplay.cycleSort(); eq(LIST(), "Charlie,alpha,Bravo,Delta,Echo", "WIN-041 FILE")
     ModRevealDisplay.cycleSort(); eq(LIST(), "Delta,alpha,Charlie,Echo,Bravo", "WIN-041 LOAD ORDER")
@@ -489,6 +493,12 @@ def wheel_and_click_select():
     T_listener():mouseEvent(tab.x, tab.y + 2 / 1080, true, false, Input.MOUSE_BUTTON_LEFT)
     T_listener():mouseEvent(0.5, 0.5, true, false, Input.MOUSE_BUTTON_WHEEL_DOWN)
     OPEN(); eq(TAB(), 1, "WIN-092 clicks while closed do nothing"); eq(SEL(), "Mod 07   (FS25_M07)", "WIN-092 the wheel while closed does nothing")
+    T_draw(); tab = T_find("DLC (0)"); CLOSE(); g_time = g_time + 1000; T_console("modRevealShow")
+    ok(ModRevealDisplay.isOpen(), "open again, not drawn yet")
+    T_listener():mouseEvent(tab.x, tab.y + 2 / 1080, true, false, Input.MOUSE_BUTTON_LEFT)
+    eq(TAB(), 1, "WIN-092 a click after reopening, before the next draw, hits no old place")
+    T_draw(); T_listener():mouseEvent(tab.x, tab.y + 2 / 1080, true, false, Input.MOUSE_BUTTON_LEFT)
+    eq(TAB(), 2, "WIN-092 after the draw the click works")
     """)
 
 
@@ -597,7 +607,7 @@ def version_and_in_game_colors():
 TAG_FILES = {**mod_files("FS25_Many", multiplayer=False, scripts=1, is_map=True, zipped=False),
              **mod_files("FS25_Many2", multiplayer=True),
              **mod_files("FS25_Idle", multiplayer=True, store=1),
-             **mod_files("pdlc_nomp", multiplayer=False, is_map=True)}
+             **mod_files("pdlc_nomp", multiplayer=False, is_map=True), "/mods/FS25_U.zip": "<zip>"}
 TAG_FIRST = r"""T.active = {T_mod("FS25_Idle", {title = "Idle", version = "1", fileHash = "a"}),
     T_mod("FS25_Many2", {title = "Many"}), T_mod("FS25_Gone", {title = "Gone"}), T_mod("pdlc_gone", {title = "Gone DLC"}),
     T_mod("pdlc_nomp", {title = "No MP DLC"})}

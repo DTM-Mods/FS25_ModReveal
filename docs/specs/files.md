@@ -11,8 +11,8 @@ Changes.txt with the changes of the last load for server scripts.
   (CHG-010).
 - **FILE-012** When a file can't be created, the mod logs "Could not write the mod list to <folder>" (the mod list),
   "Could not write <folder>Changes.txt" or "Could not write <path>" (the saved list), and goes on.
-- **FILE-013** Lines in all three files are separated by CR LF. ModList.txt and Changes.txt end with one (the text
-  ends with an empty line, see FILE-024, and FILE-040); the last line of ModList.csv has none.
+- **FILE-013** Lines in all three files are separated by CR LF, and each file ends with one (ModList.txt's last
+  line is the empty line of FILE-024; Changes.txt see FILE-040; ModList.csv's last row ends with one too).
 
 ## ModList.txt
 - **FILE-020** The text starts with "Mod Reveal - mod list", "Written: <date and time>" (`YYYY-MM-DD HH:MM`, empty
@@ -24,8 +24,9 @@ Changes.txt with the changes of the last load for server scripts.
 - **FILE-022** When there are mods not for multiplayer, folders or possible duplicates, the next line is "Watch out:
   <n> not for multiplayer | <n> unzipped folders | <n> possible duplicates".
 - **FILE-023** Once counted (USE-020) two lines follow: "In game = vehicles, pallets, buildings and hand tools from
-  that mod in this savegame." (with " (and how many are yours)" before the period on a player's game) and "Nothing
-  in game: <n> mods only add shop items and none of them is in this savegame (candidates to remove)."
+  that mod in this savegame." (with " (and how many are yours)" before the period on a player's game, not for the
+  spectator farm, see USE-012) and "Nothing in game: <n> mods only add shop items and none of them is in this
+  savegame (candidates to remove)."
 - **FILE-024** Then the tables "Changed since last time" (not on a first visit), "Active mods", "Active DLC" and
   "Installed but not used here" (only when known), each headed "== <name> (<count>) ==" and followed by an empty
   line; an empty table says "(none)".
@@ -45,7 +46,7 @@ Changes.txt with the changes of the last load for server scripts.
 - **FILE-031** The type is the kind text (FILE-026), multiplayer is "yes", "no" or empty when unknown, change is the
   change kind (NEW, UPDATED, OLDER, CHANGED, REMOVED) or empty.
 - **FILE-032** Shop items, in game and nothing in game ("yes" / "no") are empty until counted and for mods that
-  weren't counted (not used, removed); yours is empty on a dedicated server too.
+  weren't counted (not used, removed); yours is empty on a dedicated server and for the spectator farm too.
 - **FILE-033** A value with a comma, a quote, a line break or a semicolon is put in quotes, with quotes in it
   doubled.
 
