@@ -335,7 +335,8 @@ def search_filters():
     T_press("MENU_BACK"); T_type("FS25_D"); eq(LIST(), "Twin,twin", "WIN-031 mod name, case ignored")
     T_press("MENU_BACK"); T_type("2.0"); eq(LIST(), "Alpha,Big Map", "WIN-031 version (1.2.0.0 and 2.0)")
     T_press("MENU_BACK"); T_type("TWIN"); eq(LIST(), "Twin,twin", "WIN-031 title, case ignored")
-    T_press("MENU_BACK"); T_type("zip"); eq(LIST(), "", "WIN-031 the file name's .zip is not searched")
+    T_press("MENU_BACK"); T_type("_a.ZIP"); eq(LIST(), "Alpha", "WIN-031 the file name (FS25_A.zip), case ignored")
+    T_press("MENU_BACK"); T_type("folder/"); eq(LIST(), "Folder Mod", "WIN-031 a folder's file name (FS25_Folder/)")
     """)
 
 
@@ -729,7 +730,8 @@ def usage_line():
     local map = nil; for _, e in ipairs(ModReveal.mods) do if e.modName == "FS25_Map" then map = e end end
     table.insert(g_storeManager.items, {customEnvironment = "FS25_Map", name = "Map shed"})
     ModReveal.computeUsage(); eq(map.usage.storeItems, 1, "the map has a store item")
-    u = U("Big Map"); eq(u.text, "The map you are playing on.", "WIN-083 no shop items line for the map being played")
+    u = U("Big Map"); eq(u.text, "The map you are playing on.     Shop items (1): Map shed", "WIN-083 the map being played lists its shop items")
+    eq(T_red(u.color), 0.55, "WIN-082 WIN-083 the map's line stays green")
     table.remove(g_storeManager.items); ModReveal.computeUsage()
     u = U("Idle Shop"); eq(u.text, "Nothing from this mod is in this savegame: it could be removed.     Shop items (2): Silo, Shed", "WIN-082 nothing in game")
     eq(T_red(u.color), 0.93, "WIN-082 orange")

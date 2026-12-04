@@ -46,8 +46,9 @@ While it is open it has its own keys, works with the mouse and hides the game's 
   `unicodeToUtf8`, or as itself below 128 when the game has no such function) while the search is shorter than 40
   bytes (so a last UTF-8 character can take it a byte or two past 40); keys with Alt or Ctrl held don't type; Backspace removes the last character (a whole UTF-8 character). Only while the window is
   open, on key down.
-- **WIN-031** The list shows only the mods whose title, mod name, author or version contain the search, case
-  ignored. A new search selects the first row and scrolls to the top.
+- **WIN-031** The list shows only the mods whose title, mod name, author, file name (as the File column shows it,
+  e.g. `FS25_Mod.zip` or `FS25_Mod/`) or version contain the search, case ignored. A new search selects the first row
+  and scrolls to the top.
 - **WIN-032** The search box shows "Type to search..." when empty, else the search with a "_" cursor that blinks
   every 500 ms; a search too long for the box shows its end.
 - **WIN-033** An empty list says "No mod matches the search. Backspace or Esc clears it." when there is a search; on
@@ -111,7 +112,8 @@ While it is open it has its own keys, works with the mouse and hides the game's 
   is in this savegame." (dim) for another mod with store items and nothing in game; "Adds no shop items (scripts,
   fill types or settings only)." (dim) for a mod with neither.
 - **WIN-083** After that, for a mod with store items: "Shop items (<n>): <names>", with ", ..." when it has more
-  items than names (USE-013). A mod that isn't active, and the map being played, have no such line.
+  items than names (USE-013). A mod that isn't active has no such line; the map being played gets it after "The map
+  you are playing on.".
 
 ## Keys and saving
 - **WIN-090** SAVE LIST (the button or the second menu extra button) writes ModList.txt and ModList.csv and shows

@@ -248,7 +248,7 @@ local function matches(entry, search)
     if search == "" then
         return true
     end
-    for _, value in ipairs({entry.title, entry.modName, entry.author, entry.version}) do
+    for _, value in ipairs({entry.title, entry.modName, entry.author, entry.fileName, entry.version}) do
         if value ~= nil and lower(value):find(search, 1, true) then
             return true
         end
@@ -942,9 +942,6 @@ function ModRevealDisplay.getUsageLine(entry)
     if not ModReveal.usageReady or entry.usage == nil then
         return text("mr_useCounting"), COLOR.textDim
     end
-    if entry.isCurrentMap then
-        return text("mr_useCurrentMap"), COLOR.good
-    end
     local u = entry.usage
     local parts = {}
     local mine = ModReveal.myFarmId ~= nil
@@ -962,7 +959,9 @@ function ModRevealDisplay.getUsageLine(entry)
     add(u.handTools, u.ownHandTools, "mr_useHandTools")
 
     local line, color
-    if #parts > 0 then
+    if entry.isCurrentMap then
+        line, color = text("mr_useCurrentMap"), COLOR.good
+    elseif #parts > 0 then
         line, color = text("mr_useInGame", table.concat(parts, ", ")), COLOR.good
     elseif u.storeItems > 0 then
         line, color = text(entry.isIdle and "mr_useNothingIdle" or "mr_useNothing"), entry.isIdle and COLOR.warn or COLOR.textDim

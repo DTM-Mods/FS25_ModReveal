@@ -4,6 +4,11 @@
 
 # Patch notes
 
+## 1.1.0.5
+
+- Fixed: the search finds mods by their file name too (e.g. `FS25_Mod.zip` or an unzipped `FS25_Mod/`), as the description promises.
+- Fixed: the details of the map you are playing on now list the items it puts in the shop.
+
 ## 1.1.0.4
 
 - Description in GIANTS' ModHub layout (category, price, upkeep or hotkeys at the top).
